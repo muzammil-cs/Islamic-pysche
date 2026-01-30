@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgres:15-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=islamic_psyche_db
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    restart: always
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./backend:/app
+      - ./data:/data
+      - ./chroma_db_local:/chroma_db_local
+      - chroma_data:/chroma_db
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_SECRET_KEY=django-insecure-dev-secret-key-that-is-long-enough-for-jwt-hmac-sha256
+      - DEBUG=True
+      - DATABASE_URL=postgres://user:password@db:5432/islamic_psyche_db
+      - DATABASE=postgres
+      - SQL_HOST=db
+      - SQL_PORT=5432
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_TIMEOUT=60
+      - OPENROUTER_API_KEY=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
+      - OPENROUTER_MODEL=liquid/lfm-2.5-1.2b-instruct:free
+      - GEMINI_API_KEY=AIzaSyA_ka9EjkS97sKrkmL-JaiAnCCamRhEbmQ
+      - GEMINI_MODEL=gemini-3-flash-preview
+    depends_on:
+      - db
+    restart: always
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  postgres_data:
+  chroma_data:
+

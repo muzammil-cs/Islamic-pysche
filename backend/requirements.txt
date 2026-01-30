@@ -1,0 +1,17 @@
+Django>=4.2
+djangorestframework
+django-cors-headers
+django-allauth
+dj-rest-auth[with_social]
+dj-database-url
+python-dotenv
+psycopg2-binary
+gunicorn
+requests
+openai
+djangorestframework-simplejwt
+chromadb
+sentence-transformers
+numpy
+httpx
+google-genai
